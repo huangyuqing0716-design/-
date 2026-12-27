@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#20242c"><title>Script Studio</title>
+<style>
+
+:root{
+  --ink:#25252a;--muted:#92929a;--line:#e9e8e7;--paper:#fff;
+  --wash:#f8f7f5;--soft:#f2f0ed;--accent:#897783;--accent-soft:#f2edf0;
+  --blue:#8fa8b7;--danger:#a45f66;--radius:13px;
+}
+*{box-sizing:border-box}
+html{background:var(--wash)}
+body{margin:0;background:var(--wash);color:var(--ink);font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.005em}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--paper);border-radius:9px;padding:8px 12px;color:var(--ink);transition:background .16s,border-color .16s,transform .16s}
+button:hover{background:var(--soft);border-color:#d9d6d3}
+button:active{transform:translateY(1px)}
+button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+button.primary:hover{background:#44434a}
+button.danger{color:var(--danger);border-color:transparent;background:transparent}
+button.danger:hover{background:#f8eeee;border-color:#f0dede}
+button:disabled{opacity:.4;cursor:not-allowed}
+input,textarea,select{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:#fff;color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s}
+textarea{resize:vertical;min-height:108px;line-height:1.7}
+input:focus,textarea:focus,select:focus{border-color:#b9aab4;box-shadow:0 0 0 3px #89778312}
+.top{background:rgba(255,255,255,.88);border-bottom:1px solid var(--line);color:var(--ink);padding:15px max(20px,calc((100% - 1160px)/2));display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{font-weight:700;letter-spacing:.16em;font-size:13px}
+.sub{font-size:10px;color:var(--muted);letter-spacing:.14em;margin-top:2px}
+.top button{font-size:12px;padding:7px 11px;background:transparent}
+.wrap{max-width:1160px;margin:25px auto;padding:0 20px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:17px}
+.toolbar button{font-size:12px;padding:8px 11px}
+.toolbar button.primary{padding-left:14px;padding-right:14px}
+.status{margin-left:auto;color:var(--muted);font-size:11px}
+.layout{display:grid;grid-template-columns:244px minmax(0,1fr);gap:15px;align-items:start}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:17px;min-width:0;box-shadow:0 2px 12px #28221a04}
+.sidehead,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sidehead{margin-bottom:11px}
+.sidehead h2,.panel h2{font-size:12px;font-weight:650;letter-spacing:.04em;margin:0}
+.sidehead>button{width:27px;height:27px;padding:0;display:grid;place-items:center;font-size:17px;color:var(--muted);border-color:transparent;background:transparent}
+.sidehead>button:hover{background:var(--soft);color:var(--ink)}
+.project-list,.scene-list{display:grid;gap:3px}
+.project-item,.scene-item{width:100%;text-align:left;display:flex;align-items:center;gap:9px;padding:8px 9px;border:1px solid transparent;background:transparent;border-radius:8px;font-size:12px}
+.project-item.active,.scene-item.active{background:var(--accent-soft);border-color:#e9dfe5;color:#5c4b55}
+.project-item span,.scene-item span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.project-item small,.scene-item small{display:block;color:var(--muted);font-size:10px;font-weight:400}
+.section{margin-top:17px;padding-top:14px;border-top:1px solid var(--line)}
+.field{display:grid;gap:5px;margin:13px 0}
+.field label{font-size:10px;letter-spacing:.09em;color:#777780;font-weight:650}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.tabs{display:flex;gap:3px;padding:3px;background:var(--soft);border-radius:9px}
+.tabs button{border:0;background:transparent;padding:6px 12px;font-size:11px;color:var(--muted);border-radius:7px}
+.tabs button:hover{background:#fff}
+.tabs button.active{background:#fff;color:var(--ink);box-shadow:0 1px 3px #0000000b}
+.editorhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;padding-bottom:15px;border-bottom:1px solid var(--line)}
+.editorhead h1{font-size:19px;font-weight:600;letter-spacing:-.02em;margin:3px 0 0}
+.hint{font-size:10px;color:var(--muted);letter-spacing:.04em}
+.preview{background:#fbfaf9;border:1px solid var(--line);border-radius:10px;padding:clamp(18px,4vw,34px);min-height:320px;white-space:pre-wrap;line-height:1.85}
+.preview h2{font-size:20px;font-weight:600;margin:14px 0 4px}
+.preview .speaker{font-weight:650;margin-top:22px;color:var(--accent)}
+.preview .os{border-left:2px solid var(--blue);padding-left:13px;margin-top:20px;color:#65717a}
+.empty{text-align:center;padding:30px 12px;color:var(--muted)}
+.footer{color:#aaa8a5;font-size:10px;text-align:center;padding:22px}
+.modalback{position:fixed;inset:0;background:#17151a66;display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
+.modalback.show{display:flex}
+.modal{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;max-width:440px;width:100%;box-shadow:0 18px 60px #0002}
+.modal h3{margin:0 0 12px;font-size:16px;font-weight:650}
+.modal p{color:#707078;font-size:12px;line-height:1.8}
+.mobilebar{display:none}
+#deleteScene{font-size:11px}
+#exportTxt,#exportRpy{font-size:11px}
+@media(max-width:760px){
+  .top{padding:13px 16px}
+  .wrap{margin:16px auto;padding:0 12px}
+  .layout{grid-template-columns:1fr;gap:11px}
+  .panel{padding:14px}
+  .project-list{display:flex;overflow:auto;padding-bottom:2px}
+  .project-item{min-width:140px;width:auto}
+  .scene-list{display:flex;overflow:auto;padding-bottom:2px}
+  .scene-item{min-width:132px;width:auto}
+  .status{width:100%;margin:2px 0 0}
+  .grid2{grid-template-columns:1fr 1fr;gap:9px}
+  .editorhead{align-items:flex-start;flex-direction:column}
+  .editorhead .tabs{align-self:flex-start}
+  .toolbar{gap:6px}
+  .toolbar button{flex:1}
+  .toolbar .status{flex-basis:100%}
+  .section.row{align-items:flex-start;flex-wrap:wrap}
+  .footer{padding-bottom:28px}
+}
+@media(max-width:420px){
+  .grid2{grid-template-columns:1fr}
+  .toolbar button{font-size:11px;padding:8px 7px}
+  .editorhead h1{font-size:18px}
+}
+
+</style></head>
+<body>
+<header class="top"><div><div class="brand">SCRIPT STUDIO <span style="color:#a996a2;font-weight:400">/</span> <span style="font-weight:450;letter-spacing:.08em">写作工作台</span></div><div class="sub">A QUIET SPACE FOR YOUR STORY</div></div><button id="helpBtn">使用说明</button></header>
+<main class="wrap">
+<div class="toolbar"><button class="primary" id="newProject">＋ 新建项目</button><button id="exportProject">备份项目 JSON</button><button id="importBtn">导入项目</button><input id="fileInput" type="file" accept=".json,application/json" hidden><span class="status" id="saveStatus">本地自动保存已开启</span></div>
+<div class="layout">
+<aside class="panel"><div class="sidehead"><h2>项目</h2><span class="hint" id="projectCount"></span></div><div class="project-list" id="projectList"></div><div class="section"><div class="sidehead"><h2>章节</h2><button id="newChapter">＋</button></div><div class="project-list" id="chapterList"></div></div><div class="section"><div class="sidehead"><h2>场景</h2><button id="newScene">＋</button></div><div class="scene-list" id="sceneList"></div></div><div class="section"><button class="danger" id="deleteProject">删除当前项目</button></div></aside>
+<section class="panel"><div class="editorhead"><div><div class="hint" id="breadcrumb">项目 / 章节 / 场景</div><h1 id="sceneTitle">欢迎使用 Script Studio</h1></div><div class="tabs"><button class="active" data-tab="edit">写作</button><button data-tab="preview">预览</button></div></div><div id="editor"></div><div id="preview" class="preview" hidden></div><div class="section row"><button id="deleteScene" class="danger">删除场景</button><div><button id="exportTxt">导出 TXT</button> <button class="primary" id="exportRpy">导出 Ren'Py</button></div></div></section>
+</div><div class="footer">SCRIPT STUDIO　/　数据保存在当前浏览器</div></main>
+<div class="modalback" id="modal"><div class="modal"><h3>使用说明</h3><p>内容会自动保存在当前浏览器。若要在 iPad 和 Windows 之间转移，请点击「备份项目 JSON」，把文件传到另一台设备，再用「导入项目」恢复。</p><p>清除浏览器数据、换浏览器或换设备前，请先备份。此版本暂不提供设备间自动同步。</p><div class="row"><button id="closeModal" class="primary">知道了</button></div></div></div>
+<script>
+const KEY='script-studio-v02';let data,activeProject,activeChapter,activeScene,tab='edit',timer;
+const $=id=>document.getElementById(id);const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function fresh(){let sid=uid(),cid=uid(),pid=uid();return {version:2,projects:[{id:pid,name:'流星与刺猬雨天',chapters:[{id:cid,name:'第一章：磁带',scenes:[{id:sid,name:'教室',place:'教室',time:'白天',kind:'剧情',background:'',direction:'',speaker:'X',dialogue:'',os:'',note:''}]}]}]}}
+function load(){try{let x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.projects)&&x.projects.length)return x}catch(e){}return fresh()}
+data=load();function currentProject(){return data.projects.find(x=>x.id===activeProject)||data.projects[0]}function currentChapter(){let p=currentProject();return p?.chapters.find(x=>x.id===activeChapter)||p?.chapters[0]}function currentScene(){let c=currentChapter();return c?.scenes.find(x=>x.id===activeScene)||c?.scenes[0]}
+function normalize(){if(!data.projects.length)data=fresh();let p=currentProject();activeProject=p.id;if(!p.chapters.length)p.chapters.push({id:uid(),name:'第一章',scenes:[]});let c=currentChapter();activeChapter=c.id;if(!c.scenes.length)c.scenes.push({id:uid(),name:'新场景',place:'',time:'白天',kind:'剧情',background:'',direction:'',speaker:'X',dialogue:'',os:'',note:''});activeScene=currentScene().id}
+function save(){clearTimeout(timer);$('saveStatus').textContent='正在保存…';timer=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(data));$('saveStatus').textContent='✓ 已保存在此浏览器 · '+new Date().toLocaleTimeString()}catch(e){$('saveStatus').textContent='保存失败，请立即导出 JSON 备份'}} ,250)}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){normalize();let p=currentProject(),c=currentChapter(),s=currentScene();$('projectCount').textContent=data.projects.length+' 个';$('projectList').innerHTML=data.projects.map(x=>`<button class="project-item ${x.id===p.id?'active':''}" data-project="${x.id}">▣ <span>${esc(x.name)}</span></button>`).join('');$('chapterList').innerHTML=p.chapters.map(x=>`<button class="project-item ${x.id===c.id?'active':''}" data-chapter="${x.id}">▤ <span>${esc(x.name)}</span></button>`).join('');$('sceneList').innerHTML=c.scenes.map((x,i)=>`<button class="scene-item ${x.id===s.id?'active':''}" data-scene="${x.id}"><small>${String(i+1).padStart(2,'0')}</small><span>${esc(x.name||'未命名场景')}<small>${esc(x.place||'未设定地点')} · ${esc(x.kind)}</small></span></button>`).join('');$('breadcrumb').textContent=p.name+' / '+c.name+' / '+s.name;$('sceneTitle').textContent=s.name||'未命名场景';$('editor').hidden=tab!=='edit';$('preview').hidden=tab!=='preview';document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='edit')renderEditor(s);else renderPreview(s,p,c);}
+function renderEditor(s){$('editor').innerHTML=`<div class="field"><label>场景名称</label><input data-key="name" value="${esc(s.name)}" placeholder="例如：X的房间"></div><div class="grid2"><div class="field"><label>地点</label><input data-key="place" value="${esc(s.place)}" placeholder="教室"></div><div class="field"><label>时间</label><select data-key="time">${['清晨','白天','黄昏','夜晚','不明确'].map(v=>`<option ${s.time===v?'selected':''}>${v}</option>`).join('')}</select></div></div><div class="field"><label>场景类型</label><select data-key="kind">${['剧情','对话','过场','结局'].map(v=>`<option ${s.kind===v?'selected':''}>${v}</option>`).join('')}</select></div><div class="field"><label>BACKGROUND · 背景资源名</label><input data-key="background" value="${esc(s.background)}" placeholder="例如 bg_classroom_day"></div><div class="field"><label>SCENE DIRECTION · 场景描述 / 演出</label><textarea data-key="direction" placeholder="环境、人物动作、镜头、气氛……">${esc(s.direction)}</textarea></div><div class="field"><label>DIALOGUE · 角色</label><select data-key="speaker">${['X','S','Z','Y','M','旁白','其他'].map(v=>`<option ${s.speaker===v?'selected':''}>${v}</option>`).join('')}</select></div><div class="field"><label>角色台词</label><textarea data-key="dialogue" placeholder="在这里写台词……">${esc(s.dialogue)}</textarea></div><div class="field"><label>INNER MONOLOGUE · OS</label><textarea data-key="os" placeholder="内心独白……">${esc(s.os)}</textarea></div><div class="field"><label>NOTES · 创作备注 / 伏笔</label><textarea data-key="note" placeholder="伏笔、待修改内容、音乐需求……">${esc(s.note)}</textarea></div>`;document.querySelectorAll('#editor [data-key]').forEach(el=>el.addEventListener('input',()=>{s[el.dataset.key]=el.value;$('sceneTitle').textContent=s.name||'未命名场景';$('breadcrumb').textContent=currentProject().name+' / '+currentChapter().name+' / '+s.name;save();}));}
+function renderPreview(s,p,c){$('preview').innerHTML=`<div style="font-size:11px;color:#858b96;letter-spacing:.1em">${esc(p.name)} · ${esc(c.name)} · SCENE</div><h2>${esc(s.name)}</h2><div style="font-size:12px;color:#858b96">${esc(s.place)} / ${esc(s.time)} / ${esc(s.kind)}</div>${s.background?`<p style="color:#858b96;font-size:12px">BACKGROUND: ${esc(s.background)}</p>`:''}${s.direction?`<p>${esc(s.direction).replace(/\n/g,'<br>')}</p>`:''}${s.dialogue?`<div class="speaker">${esc(s.speaker)}</div><p>${esc(s.dialogue).replace(/\n/g,'<br>')}</p>`:''}${s.os?`<div class="os"><small>OS</small><p>${esc(s.os).replace(/\n/g,'<br>')}</p></div>`:''}${s.note?`<hr><small>创作备注：${esc(s.note)}</small>`:''}`}
+function download(name,content,type='text/plain;charset=utf-8'){let blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}function slug(s){return (s||'script').replace(/[\\/:*?"<>|]/g,'_').slice(0,60)}
+function plainScene(s,i){return `场景 ${String(i+1).padStart(2,'0')}：${s.name}\n地点：${s.place}｜时间：${s.time}｜类型：${s.kind}\n背景：${s.background}\n\n${s.direction}\n\n${s.speaker}：\n${s.dialogue}\n\nOS：\n${s.os}\n\n备注：\n${s.note}\n\n----------------------------------------\n`}
+function allText(){return data.projects.map(p=>`# ${p.name}\n`+p.chapters.map(c=>`\n## ${c.name}\n`+c.scenes.map(plainScene).join('')).join('\n')).join('\n\n')}
+function rpyText(){let out='# Generated by Script Studio · Review and adapt before running\n\n';data.projects.forEach((p,pi)=>p.chapters.forEach((c,ci)=>{out+=`# ${p.name} / ${c.name}\n`;c.scenes.forEach((s,i)=>{out+=`label p${pi+1}_c${ci+1}_s${i+1}:\n`;if(s.background)out+=`    scene ${s.background}\n`;if(s.direction)out+=`    # ${s.direction.replace(/\n/g,'\n    # ')}\n`;if(s.dialogue)out+=`    ${s.speaker.toLowerCase()} "${s.dialogue.replace(/\\/g,'\\\\').replace(/"/g,'\\"').replace(/\n/g,'\\n')}"\n`;if(s.os)out+=`    # OS: ${s.os.replace(/\n/g,'\n    # ')}\n`;out+='    return\n\n';});}));return out}
+$('projectList').addEventListener('click',e=>{let b=e.target.closest('[data-project]');if(b){activeProject=b.dataset.project;activeChapter=null;activeScene=null;render()}});$('chapterList').addEventListener('click',e=>{let b=e.target.closest('[data-chapter]');if(b){activeChapter=b.dataset.chapter;activeScene=null;render()}});$('sceneList').addEventListener('click',e=>{let b=e.target.closest('[data-scene]');if(b){activeScene=b.dataset.scene;render()}});
+$('newProject').onclick=()=>{let name=prompt('新项目名称：','新游戏企划');if(!name?.trim())return;let p={id:uid(),name:name.trim(),chapters:[{id:uid(),name:'第一章',scenes:[{id:uid(),name:'新场景',place:'',time:'白天',kind:'剧情',background:'',direction:'',speaker:'X',dialogue:'',os:'',note:''}]}]};data.projects.push(p);activeProject=p.id;activeChapter=p.chapters[0].id;activeScene=p.chapters[0].scenes[0].id;save();render()};
+$('newChapter').onclick=()=>{let name=prompt('章节名称：','新章节');if(!name?.trim())return;let c={id:uid(),name:name.trim(),scenes:[{id:uid(),name:'新场景',place:'',time:'白天',kind:'剧情',background:'',direction:'',speaker:'X',dialogue:'',os:'',note:''}]};currentProject().chapters.push(c);activeChapter=c.id;activeScene=c.scenes[0].id;save();render()};
+$('newScene').onclick=()=>{let c=currentChapter(),s={id:uid(),name:'新场景',place:'',time:'白天',kind:'剧情',background:'',direction:'',speaker:'X',dialogue:'',os:'',note:''};c.scenes.push(s);activeScene=s.id;save();render()};
+$('deleteScene').onclick=()=>{let c=currentChapter();if(c.scenes.length===1){alert('每个章节至少保留一个场景。');return}if(confirm('确定删除当前场景？')){c.scenes=c.scenes.filter(x=>x.id!==activeScene);activeScene=c.scenes[0].id;save();render()}};
+$('deleteProject').onclick=()=>{if(data.projects.length===1){alert('至少保留一个项目。');return}if(confirm('确定删除整个项目及其章节、场景？此操作无法撤销。')){data.projects=data.projects.filter(x=>x.id!==activeProject);activeProject=null;activeChapter=null;activeScene=null;save();render()}};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});$('exportProject').onclick=()=>download(slug(currentProject().name)+'_项目备份.json',JSON.stringify({version:2,projects:[currentProject()]},null,2),'application/json');$('importBtn').onclick=()=>$('fileInput').click();$('fileInput').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let obj=JSON.parse(await f.text());if(!obj||!Array.isArray(obj.projects)||!obj.projects.length)throw Error('格式不正确');if(confirm(`导入 ${obj.projects.length} 个项目？选择确定后将加入现有项目。`)){data.projects.push(...obj.projects);activeProject=obj.projects[0].id;activeChapter=null;activeScene=null;save();render();alert('项目导入成功。')}}catch(err){alert('无法导入：请确认这是 Script Studio 导出的 JSON 文件。')}e.target.value=''};
+$('exportTxt').onclick=()=>download(slug(currentProject().name)+'.txt',currentProject().chapters.map(c=>`# ${c.name}\n`+c.scenes.map(plainScene).join('')).join('\n'),'text/plain;charset=utf-8');$('exportRpy').onclick=()=>download(slug(currentProject().name)+'.rpy',rpyText(),'text/plain;charset=utf-8');$('helpBtn').onclick=()=>$('modal').classList.add('show');$('closeModal').onclick=()=>$('modal').classList.remove('show');$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').classList.remove('show')};render();
+</script></body></html>
